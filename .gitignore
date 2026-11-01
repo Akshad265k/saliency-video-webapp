@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+storage/uploads/*
+storage/jobs/*
+!storage/uploads/.gitkeep
+!storage/jobs/.gitkeep
+app/models/*.pth

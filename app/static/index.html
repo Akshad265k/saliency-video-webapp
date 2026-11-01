@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101820" />
+  <title>Saliency Lab — Video Compression</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUa1zY+0U0U6p+6U5Y8jL5F5N3dWc7K0K6M9s1G9nYv5VnH2VQ3U7Kc4i2Z" crossorigin="anonymous">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Saliency Lab home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>SALIENCY<span class="brand-light">LAB</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span>LOCAL VIDEO WORKSPACE</span>
+      <span class="version">MVP 01</span>
+    </div>
+  </header>
+
+  <main class="page-shell container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> PERCEPTION-AWARE ENCODING</div>
+        <h1>Keep the <em>important</em><br />parts in focus.</h1>
+        <p class="hero-description">Compare standard H.264 encoding with saliency-guided preprocessing. See where each frame directs attention, then inspect the resulting video and quality metrics.</p>
+        <div class="hero-points">
+          <div><span class="point-number">01</span><span>Map visual saliency</span></div>
+          <div><span class="point-number">02</span><span>Adaptively soften backgrounds</span></div>
+          <div><span class="point-number">03</span><span>Compare encoded outputs</span></div>
+        </div>
+      </div>
+
+      <section class="upload-card" aria-labelledby="upload-heading">
+        <div class="card-heading-row">
+          <div>
+            <div class="section-kicker">START A RUN</div>
+            <h2 id="upload-heading">Upload your video</h2>
+          </div>
+          <span class="step-pill">STEP 01 / 03</span>
+        </div>
+
+        <form id="upload-form">
+          <label class="dropzone" id="dropzone" for="video-input">
+            <input id="video-input" name="video" type="file" accept="video/mp4,video/quicktime,video/x-m4v,video/x-matroska,video/webm,video/x-msvideo,.mp4,.mov,.m4v,.mkv,.webm,.avi" required />
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <strong id="file-title">Drop a video here</strong>
+            <span class="drop-subtitle" id="file-subtitle">or <span class="text-link">browse files</span></span>
+            <span class="file-types" id="file-limit">MP4, MOV, MKV, WEBM or AVI</span>
+          </label>
+
+          <div class="settings-heading">
+            <span>PROCESSING SETTINGS</span>
+            <span class="settings-hint">Tune the effect</span>
+          </div>
+
+          <div class="form-field full-field">
+            <label for="method">Saliency engine</label>
+            <select id="method" name="method" class="form-select">
+              <option value="classical">Classical spectral residual · ready</option>
+              <option value="neural" id="neural-option" disabled>MobileNetV3 · checkpoint required</option>
+            </select>
+            <p id="neural-note" class="field-note">The neural option activates when a trained notebook checkpoint is added to the app.</p>
+          </div>
+
+          <div class="settings-grid">
+            <div class="form-field">
+              <div class="range-label-row"><label for="max-blend">Max blur blend</label><output id="max-blend-value">0.15</output></div>
+              <input id="max-blend" name="max_blend" type="range" min="0" max="0.45" step="0.05" value="0.15" />
+              <div class="range-ends"><span>Subtle</span><span>Stronger</span></div>
+            </div>
+            <div class="form-field">
+              <div class="range-label-row"><label for="blur-sigma">Blur radius</label><output id="blur-sigma-value">1.0</output></div>
+              <input id="blur-sigma" name="blur_sigma" type="range" min="0" max="3" step="0.25" value="1" />
+              <div class="range-ends"><span>Sharper</span><span>Softer</span></div>
+            </div>
+            <div class="form-field">
+              <div class="range-label-row"><label for="gamma">Saliency falloff</label><output id="gamma-value">1.4</output></div>
+              <input id="gamma" name="gamma" type="range" min="0.5" max="3" step="0.1" value="1.4" />
+              <div class="range-ends"><span>Broad</span><span>Focused</span></div>
+            </div>
+            <div class="form-field">
+              <div class="range-label-row"><label for="temporal-smoothing">Temporal smoothing</label><output id="temporal-smoothing-value">0.25</output></div>
+              <input id="temporal-smoothing" name="temporal_smoothing" type="range" min="0" max="0.75" step="0.05" value="0.25" />
+              <div class="range-ends"><span>Responsive</span><span>Steady</span></div>
+            </div>
+          </div>
+
+          <div class="form-field crf-field">
+            <div class="range-label-row"><label for="crf">H.264 quality (CRF)</label><output id="crf-value">23</output></div>
+            <input id="crf" name="crf" type="range" min="18" max="32" step="1" value="23" />
+            <div class="range-ends"><span>Higher quality / larger</span><span>Smaller / more compression</span></div>
+          </div>
+
+          <div id="server-warning" class="notice notice-warning hidden" role="status"></div>
+          <button id="run-button" class="primary-button" type="submit">
+            <span>Run comparison</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="privacy-note">Your video is processed by this app instance and stored in its local workspace.</p>
+        </form>
+      </section>
+    </section>
+
+    <section id="progress-section" class="progress-section hidden" aria-live="polite">
+      <div class="progress-topline">
+        <div><span class="section-kicker">PROCESSING PIPELINE</span><h2 id="progress-title">Preparing your video</h2><p id="progress-message">Waiting for the pipeline to start.</p></div>
+        <strong id="progress-number">0%</strong>
+      </div>
+      <div class="progress progress-track" role="progressbar" aria-label="Processing progress"><div id="progress-fill" class="progress-bar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div></div><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="progress-bottomline"><span id="progress-stage">Queued</span><span>Keep this tab open while processing</span></div>
+      <div id="error-panel" class="notice notice-error hidden"></div>
+    </section>
+
+    <section id="results-section" class="results-section hidden">
+      <div class="results-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> ANALYSIS COMPLETE</div>
+          <h2>Your video, <em>side by side.</em></h2>
+          <p id="result-subtitle">Two encodes. One source. Directly comparable settings.</p>
+        </div>
+        <div class="results-actions">
+          <button id="sync-toggle" class="secondary-button sync-button is-active" type="button" aria-pressed="true">Sync playback: On</button>
+          <a id="download-source" class="secondary-button" href="#" download>Download source <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <div class="video-comparison-grid">
+        <article class="video-card">
+          <div class="video-card-header">
+            <div><span class="video-index">A</span><div><h3>Standard H.264</h3><p>Reference encode · no saliency preprocessing</p></div></div>
+            <span class="neutral-tag">BASELINE</span>
+          </div>
+          <div class="video-frame"><video id="standard-video" controls playsinline preload="metadata"></video></div>
+          <div class="video-card-footer"><span id="standard-size">— MB</span><a id="download-standard" href="#" download>Download video ↗</a></div>
+        </article>
+        <article class="video-card featured-card">
+          <div class="video-card-header">
+            <div><span class="video-index video-index-featured">B</span><div><h3>Saliency-aware</h3><p>Background preprocessing guided by saliency</p></div></div>
+            <span class="saliency-tag">ADAPTIVE</span>
+          </div>
+          <div class="video-frame"><video id="saliency-video" controls playsinline preload="metadata"></video></div>
+          <div class="video-card-footer"><span id="saliency-size">— MB</span><a id="download-saliency" href="#" download>Download video ↗</a></div>
+        </article>
+      </div>
+
+      <section class="metrics-section">
+        <div class="subsection-heading"><div><div class="section-kicker">MEASURED OUTPUT</div><h3>What changed?</h3></div><span id="metric-method" class="metric-method-pill">CLASSICAL ENGINE</span></div>
+        <div class="metrics-grid">
+          <article class="metric-card metric-primary"><span class="metric-label">File size change</span><strong id="metric-size-change">—</strong><span id="metric-size-caption" class="metric-caption">Adaptive vs. standard H.264</span></article>
+          <article class="metric-card"><span class="metric-label">Full-frame PSNR</span><strong id="metric-psnr">—</strong><span id="metric-psnr-caption" class="metric-caption">Saliency-aware output · dB</span></article>
+          <article class="metric-card"><span class="metric-label">Saliency-weighted PSNR</span><strong id="metric-weighted-psnr">—</strong><span class="metric-caption">Custom diagnostic · dB</span></article>
+          <article class="metric-card"><span class="metric-label">Frames processed</span><strong id="metric-frames">—</strong><span id="metric-duration" class="metric-caption">— seconds</span></article>
+        </div>
+        <p id="metric-note" class="metric-footnote"></p>
+      </section>
+
+      <section class="heatmap-section">
+        <div class="heatmap-heading">
+          <div><div class="section-kicker">FRAME-BY-FRAME ATTENTION</div><h3>Watch the saliency move.</h3><p>The heatmap changes across the full clip. Warmer colors indicate higher relative saliency; cooler colors indicate lower saliency.</p></div>
+          <div class="heat-legend" aria-label="Heatmap color scale"><span>LOW</span><div class="heat-gradient"></div><span>HIGH</span></div>
+        </div>
+        <article class="heatmap-video-card">
+          <div class="heatmap-video-copy"><span class="heatmap-play-icon" aria-hidden="true">▶</span><div><h4>Full-clip saliency map</h4><p>One heatmap frame for every processed video frame</p></div></div>
+          <video id="heatmap-video" controls playsinline preload="metadata"></video>
+          <div class="video-card-footer"><span>COLOR-MAPPED SALIENCY</span><a id="download-heatmap" href="#" download>Download heatmap video ↗</a></div>
+        </article>
+        <div class="subsection-heading sample-heading"><div><div class="section-kicker">SAMPLED FRAMES</div><h3>Inspect the map.</h3></div><span class="sample-count" id="sample-count">0 key frames</span></div>
+        <div id="heatmap-gallery" class="heatmap-gallery"></div>
+      </section>
+
+      <section class="method-note">
+        <div class="method-icon" aria-hidden="true">i</div>
+        <div><h3>How to read these results</h3><p>Both comparison videos use the same H.264 CRF value. Positive size change means the saliency-aware output is smaller; negative means it is larger for this clip. The saliency-weighted PSNR is a project-specific metric from the notebook, not a standardized perceptual-quality score. This implementation uses saliency-guided preprocessing, not native codec-level region-of-interest quantization.</p><p id="settings-summary"></p></div>
+      </section>
+      <div class="reset-row"><button id="new-run-button" class="secondary-button" type="button">Run another video <span aria-hidden="true">↗</span></button></div>
+    </section>
+
+    <footer class="page-footer"><span> SALIENCY LAB <span class="footer-dot">·</span> RESEARCH PROTOTYPE</span><span>Classical spectral residual + adaptive H.264 preprocessing</span></footer>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
